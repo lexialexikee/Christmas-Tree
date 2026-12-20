@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>ASCII Christmas Tree</title>
+<html lang="en"><head><meta charset="utf-8"><title>Merry Christmas, Jericho 🎄</title>
 <meta name="claude:search" content="An animated ASCII-art Christmas tree. A light falls and splashes into a glowing yellow portal, a pixelated tree rises with a star, ornaments swirl down as it rotates under twinkling falling stars. Five gift boxes at the bottom open with an animation to reveal photos. Like a vibe-coded ASCII holiday card.">
+<meta property="og:title" content="Merry Christmas, Jericho 🎄">
+<meta property="og:description" content="A little surprise waiting under the tree 🎁">
+<meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#05060d;--fg:#ffe9a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -76,8 +79,8 @@ const burst=[...Array(60)].map(()=>({a:rnd()*6.283,s:rnd()*R*1.2+20,vy:-(rnd()*3
 function put(X,Y,c,col,al){x.globalAlpha=al;x.fillStyle=col;x.fillText(c,Math.round(X/cw)*cw,Math.round(Y/ch)*ch)}
 function opos(o,e,rot){const h=o.h+(1-e)*(1.3-o.h),r=(o.r+(1-e)*(.9+o.r*.8))*R,a=o.a+rot+(1-e)*14;
 const Z=Math.sin(a)*r;return[cx+Math.cos(a)*r,fy-(.1+h*.9)*TH+Z*.22,(Z/R+1)/2]}
-let giftsOn=false,DZ,DI;
-function frame(now){requestAnimationFrame(frame);const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last=now;
+let giftsOn=false,DZ,DI,lastDraw=0;
+function frame(now){requestAnimationFrame(frame);if(cur>=0){if(V.classList.contains('show')||now-lastDraw<50)return}lastDraw=now;const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last=now;
 x.globalAlpha=1;x.fillStyle='#05060d';x.fillRect(0,0,W,H);x.font=`bold ${fs}px monospace`;x.textAlign='center';x.textBaseline='middle';
 for(const s of stars){s.y+=s.v*dt;if(s.y>H){s.y=-5;s.x=rnd()*W}put(s.x,s.y,s.c,'#cfe3ff',.25+.75*Math.abs(Math.sin(t*s.tw+s.ph)))}
 const kq=Math.floor(t/4.5),ph2=(t%4.5)/1.1;if(t>3&&ph2<1){const sx=W*(.15+.7*((kq*.618)%1)),sy=H*.08+(kq%3)*H*.05;for(let k=0;k<14;k++){const u2=ph2*1.3-k*.025;put(sx-u2*W*.35,sy+u2*H*.25,k?'.':'*','#fff',(1-k/14)*(1-ph2)*.9)}}
@@ -128,7 +131,7 @@ function placeGifts(){const u=R*.42,sz=[.9,1.15,.78,1.0,.95],hh=[1.05,1.0,.7,.9,
 [...G.children].forEach((b,i)=>{const w=u*sz[i],h=u*hh[i];b.style.width=w+'px';b.style.height=h+'px';b.style.setProperty('--w',w+'px');b.style.left=cx+ox[i]*R-w*.75+'px';b.style.top=fy+dy[i]*R/170-h+'px';b.style.zIndex=10+dy[i];b.style.transformOrigin='50% 100%';b.style.transform=`rotate(${rt[i]}deg)`})}
 CAP.forEach((c,i)=>{const b=document.createElement('button');b.className='gift';b.setAttribute('aria-label','Open '+c);b.style.cssText=`--c:${COL[i]};--d:${i*.3}s`;
 b.innerHTML='<pre class="lid">  \\|/  \n[=====]</pre><pre>|  |  |\n|--+--|\n|__|__|</pre>';b.onclick=()=>openG(i);b.innerHTML='<i class="bx"><i class="f"></i><i class="r"></i><i class="t"></i></i><i class="lx"><i class="f"></i><i class="r"></i><i class="t"></i><i class="bow"></i></i>';G.appendChild(b)});placeGifts();addEventListener('resize',placeGifts);
-function fill(){const p=PHOTOS[cur];IM.style.display=p?'block':'none';PH.style.display=p?'none':'flex';if(p){IM.dataset.n=0;IM.src=ph(p,0)}
+function fill(){const p=PHOTOS[cur];IM.style.display=p?'block':'none';PH.style.display=p?'none':'flex';if(p){IM.dataset.n=0;IM.src=RES[cur]||ph(p,0)}
 document.getElementById('cap').textContent=CAP[cur];document.getElementById('desc').textContent=DESC[cur]}
 function openG(i){if(cur>=0)return;cur=i;const b=G.children[i];b.classList.add('open');const r=b.getBoundingClientRect();
 for(let k=0;k<14;k++){const s=document.createElement('span');s.className='sp';s.textContent='✦*+·'[k%4];s.style.left=r.left+r.width/2+'px';s.style.top=r.top+'px';
@@ -138,6 +141,7 @@ function closeG(){if(cur<0||!V.classList.contains('show'))return;V.classList.rem
 document.getElementById('back').onclick=closeG;addEventListener('keydown',e=>{if(e.key==='Escape')closeG()});
 const EXT=['jpg','png','jpeg','webp'],ph=(p,n)=>p.replace(/\.\w+$/,'.'+EXT[n]);
 IM.onerror=()=>{const n=+IM.dataset.n+1;if(n<EXT.length){IM.dataset.n=n;IM.src=ph(PHOTOS[cur],n)}else{IM.style.display='none';PH.style.display='flex'}};
+const RES=[],KEEP=[];PHOTOS.forEach((p,i)=>{const im=new Image();let n=0;im.onload=()=>{RES[i]=im.src;im.decode&&im.decode().catch(()=>{})};im.onerror=()=>{if(++n<EXT.length)im.src=ph(p,n)};KEEP[i]=im;im.src=ph(p,0)});
 document.getElementById('re').onclick=()=>{t0=performance.now();giftsOn=false;G.classList.remove('on');closeG()};
 requestAnimationFrame(frame);
 </script></body></html>
