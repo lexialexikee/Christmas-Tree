@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ASCII Christmas Tree</title>
+<meta name="claude:search" content="An animated ASCII-art Christmas tree. A light falls and splashes into a glowing yellow portal, a pixelated tree rises with a star, ornaments swirl down as it rotates under twinkling falling stars. Five gift boxes at the bottom open with an animation to reveal photos. Like a vibe-coded ASCII holiday card.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#05060d;--fg:#ffe9a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--fg)}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#gifts{position:fixed;inset:0;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#gifts.on{opacity:1}#gifts.on .gift{pointer-events:auto}
+.gift{position:absolute;background:none;border:0;cursor:pointer;padding:0;color:var(--c);font-size:var(--w);filter:drop-shadow(0 5px 4px #0009);animation:bob 2.6s ease-in-out infinite;animation-delay:var(--d)}
+.gift i{display:block;position:absolute;left:0;font-style:normal}
+.gift .box{bottom:0;width:100%;height:76%;background:repeating-linear-gradient(0deg,#0004 0 1px,#0000 1px 4px),repeating-linear-gradient(90deg,#0004 0 1px,#0000 1px 4px),linear-gradient(90deg,#0005,#fff3 28%,#0000 55%,#0006),currentColor;border-radius:0;box-shadow:inset 0 -7px 10px #0006}
+.gift .box:after,.gift .lid:after{content:"";position:absolute;left:43%;width:14%;top:0;bottom:0;background:linear-gradient(90deg,#a97a10,#ffe27a,#a97a10)}
+.gift .box:before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;background:radial-gradient(circle at 50% 0,#fff,#fff0 75%)}
+.gift.open .box:before{opacity:1}
+.gift .lid{left:-4%;bottom:70%;width:108%;height:30%;background:repeating-linear-gradient(0deg,#0004 0 1px,#0000 1px 4px),repeating-linear-gradient(90deg,#0004 0 1px,#0000 1px 4px),linear-gradient(180deg,#fff5,#0000 45%,#0004),currentColor;border-radius:0;box-shadow:0 2px 4px #0007;transition:transform .55s cubic-bezier(.3,1.6,.5,1);transform-origin:left bottom}
+.gift .lid:before{content:"";position:absolute;left:50%;top:-.28em;width:.62em;height:.3em;margin-left:-.31em;z-index:2;background:radial-gradient(ellipse at 25% 55%,#ffd84a 44%,#0000 47%),radial-gradient(ellipse at 75% 55%,#ffd84a 44%,#0000 47%),radial-gradient(circle,#b8860b 0 16%,#0000 18%)}
+.gift.open .lid{transform:translateY(-1.3em) rotate(-26deg)}
+.gift.open{filter:drop-shadow(0 0 18px #fff)}
+.gift{animation:none;filter:drop-shadow(0 4px 3px #000a) saturate(.85)}
+.gift.open{filter:drop-shadow(0 0 18px #fff)}
+.gift:before{content:"";position:absolute;left:-12%;right:-45%;bottom:-.14em;height:.34em;background:radial-gradient(ellipse,#000c,#0000 70%);z-index:-1;pointer-events:none}
+.gift .bx{left:0;bottom:0;width:100%;height:76%}
+.gift .lx{left:-3%;bottom:70%;width:106%;height:30%;transition:transform .55s cubic-bezier(.3,1.6,.5,1);transform-origin:left bottom}
+.gift.open .lx{transform:translateY(-1.4em) rotate(-24deg)}
+.gift .bx i,.gift .lx i{background:repeating-linear-gradient(0deg,#0005 0 1px,#0000 1px 4px),repeating-linear-gradient(90deg,#0005 0 1px,#0000 1px 4px),currentColor;overflow:hidden}
+.gift .f{inset:0;box-shadow:inset 0 -6px 8px #0005}
+.gift .r{left:100%;top:0;width:.5em;height:100%;transform-origin:0 0;transform:skewY(-35deg);filter:brightness(.55)}
+.gift .t{left:0;bottom:100%;width:100%;height:.34em;transform-origin:0 100%;transform:skewX(-55deg);filter:brightness(1.3)}
+.gift .f:after,.gift .t:after{content:"";position:absolute;left:43%;width:14%;top:0;bottom:0;background:linear-gradient(90deg,#a97a10,#ffe27a,#a97a10)}
+.gift .t:before{content:"";position:absolute;top:43%;height:14%;left:0;right:0;z-index:1;background:linear-gradient(180deg,#a97a10,#ffe27a,#a97a10)}
+.gift .bx .f:before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;background:radial-gradient(circle at 50% 0,#fff,#fff0 75%)}
+.gift.open .bx .f:before{opacity:1}
+.gift.open .bx .t{filter:brightness(2.4)}
+.gift .lx .bow{left:calc(50% + .25em);bottom:calc(100% + .02em);width:.62em;height:.3em;margin-left:-.31em;z-index:5;overflow:visible;background:radial-gradient(ellipse at 25% 55%,#ffd84a 44%,#0000 47%),radial-gradient(ellipse at 75% 55%,#ffd84a 44%,#0000 47%),radial-gradient(circle,#b8860b 0 16%,#0000 18%)}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.sp{position:fixed;pointer-events:none;color:#ffe27a;font-size:14px;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+#viewer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,4,10,.82);opacity:0;pointer-events:none;transition:opacity .4s}
+#viewer.show{opacity:1;pointer-events:auto}
+.card{text-align:center;transform:scale(.1) rotate(-12deg);transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+.show .card{transform:none}
+.frame{display:inline-block;border:2px dashed var(--c);padding:10px;background:#0b0d1a;box-shadow:0 0 40px var(--c)}
+.frame img{display:block;width:auto;height:auto;max-width:min(80vw,560px);max-height:58vh}
+.ph{width:min(70vw,320px);height:min(40vh,260px);display:flex;align-items:center;justify-content:center;opacity:.7}
+.b{background:none;border:1px solid var(--c);color:var(--fg);font:inherit;padding:8px 14px;margin:6px 4px 0;cursor:pointer;border-radius:4px}
+#re{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:10px;opacity:.6;margin:0}
+</style></head><body>
+<canvas id="c"></canvas>
+<button class="b" id="re">↻ replay</button>
+<div id="gifts"></div>
+<div id="viewer"><div class="card"><div class="frame"><img id="im" alt=""><div class="ph" id="ph">no photo yet ♡</div></div>
+<p id="cap" style="margin:10px 0 2px;font-size:1.1em"></p><p id="desc" style="margin:0 auto;max-width:min(80vw,420px);opacity:.8;font-size:.9em;line-height:1.4"></p><button class="b" id="back">← back</button></div></div>
+
+<script>
+const CAP=["Before the Doomsday","Getting More Comfortable","Your Favorite Coffee","Before Saying Goodbye","Beyond the Booth — My Favorite"]; // edit captions here
+const DESC=["The beginning of another little memory with you. Before the movie started, we were already making moments worth keeping.","After watching Doomsday, I realized how much more comfortable I was becoming around you. Little by little, being with you started feeling more natural.","A little coffee for you, and another moment of admiring how handsome you looked. I hope you know how much I enjoy seeing you happy.","Parked, taking our time before I had to drop you home. One of those moments when I wished the day didn't have to end just yet.","My favorite memory of all. Our first photobooth together, and you being the first person I've ever shared this little experience with. It's more than just pictures to me; it's a memory I'll always want to keep."]; // text shown under each photo
+const COL=["#9a62f0","#3fae5a","#e24a3a","#3f7fe6","#f0803a"];
+const PHOTOS=["photo1.jpg","photo2.jpg","photo3.jpg","photo4.jpg","photo5.jpg"]; // put the photos in the same folder as this html
+const cv=document.getElementById('c'),x=cv.getContext('2d'),rnd=Math.random;
+const ease=p=>p<=0?0:p>=1?1:1-Math.pow(1-p,3),cl=v=>Math.max(0,Math.min(1,v));
+let W,H,fs,cw,ch,cx,fy,TH,R,t0=performance.now(),last=0,stars=[];
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+TH=Math.min(H*.62,W*1.3,680);R=TH*.34;fs=Math.max(8,Math.min(13,TH/46));cw=fs*.62;ch=fs;cx=W/2;fy=H*.74;
+stars=[];for(let i=0;i<150;i++)stars.push({x:rnd()*W,y:rnd()*H,v:8+rnd()*35,ph:rnd()*6,tw:1+rnd()*3,c:'.+*·'[rnd()*4|0]})}
+size();addEventListener('resize',size);
+const shape=h=>Math.pow(1-h,.92)*(.5+.5*Math.pow(1-((h*6)%1),1.4))*1.05;
+const tree=[];for(let i=0;i<12000;i++){const h=Math.pow(rnd(),.85)*.97,tr=(h*6)%1,a=rnd()*6.283,j=1+.1*Math.sin(a*7+h*30),gb=rnd()<.03;
+tree.push({h,a,r:shape(h)*j*(.25+.75*Math.pow(rnd(),.3)),c:'#%&@8$'[rnd()*6|0],hu:gb?rnd()*45:105+rnd()*35,s:gb?95:65,l:gb?52:16+(1-tr)*8+rnd()*14,sp:rnd()<.03,ph:rnd()*9})}
+for(let i=0;i<500;i++)tree.push({h:-.02+rnd()*.1,a:rnd()*6.283,r:.06*(.4+.6*rnd()),c:'#|',hu:28,s:45,l:25,trunk:1});
+for(let i=0;i<2200;i++){const s=i/2200,h=.07+.8*s+(rnd()-.5)*.012;tree.push({h,a:s*6.283*5+rnd()*.15,r:shape(h)*(1.02+rnd()*.05),c:'#8@',hu:rnd()*35,s:90,l:48,ph:0})}
+const BC=["#e8352f","#ff8a2a","#ffcf4a","#3f86e8","#ff7ac8"],LC=["#fff1a8","#ff9ad5","#9be7ff","#b6ff9a"];
+const orn=[];for(let i=0;i<120;i++){const h=.08+rnd()*.82,k=i%3;orn.push({h,a:rnd()*6.283,r:shape(h)*1.05,k,ch:k==0?'O':k==1?'*':'■',col:k==1?LC[rnd()*4|0]:BC[rnd()*5|0],d:rnd()*3.6,tw:rnd()*6})}
+const burst=[...Array(60)].map(()=>({a:rnd()*6.283,s:rnd()*R*1.2+20,vy:-(rnd()*320+100),c:'*.+o'[rnd()*4|0]}));
+function put(X,Y,c,col,al){x.globalAlpha=al;x.fillStyle=col;x.fillText(c,Math.round(X/cw)*cw,Math.round(Y/ch)*ch)}
+function opos(o,e,rot){const h=o.h+(1-e)*(1.3-o.h),r=(o.r+(1-e)*(.9+o.r*.8))*R,a=o.a+rot+(1-e)*14;
+const Z=Math.sin(a)*r;return[cx+Math.cos(a)*r,fy-(.1+h*.9)*TH+Z*.22,(Z/R+1)/2]}
+let giftsOn=false,DZ,DI;
+function frame(now){requestAnimationFrame(frame);const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last=now;
+x.globalAlpha=1;x.fillStyle='#05060d';x.fillRect(0,0,W,H);x.font=`bold ${fs}px monospace`;x.textAlign='center';x.textBaseline='middle';
+for(const s of stars){s.y+=s.v*dt;if(s.y>H){s.y=-5;s.x=rnd()*W}put(s.x,s.y,s.c,'#cfe3ff',.25+.75*Math.abs(Math.sin(t*s.tw+s.ph)))}
+const kq=Math.floor(t/4.5),ph2=(t%4.5)/1.1;if(t>3&&ph2<1){const sx=W*(.15+.7*((kq*.618)%1)),sy=H*.08+(kq%3)*H*.05;for(let k=0;k<14;k++){const u2=ph2*1.3-k*.025;put(sx-u2*W*.35,sy+u2*H*.25,k?'.':'*','#fff',(1-k/14)*(1-ph2)*.9)}}
+const pt=ease((t-2.2)/1.6),pr=R*1.45*pt,pulse=.75+.25*Math.sin(t*2.2);
+if(pt>0){x.save();x.translate(cx,fy);x.scale(1,.28);const g=x.createRadialGradient(0,0,0,0,0,pr);
+g.addColorStop(0,`rgba(255,215,90,${.3*pulse})`);g.addColorStop(1,'rgba(255,170,30,0)');x.globalAlpha=1;x.fillStyle=g;x.beginPath();x.arc(0,0,pr,0,6.283);x.fill();x.restore();
+x.globalAlpha=.7*cl((t-2.8)/2.4);x.save();x.translate(cx,fy);x.scale(1,.3);x.fillStyle='#1a1405';x.beginPath();x.arc(0,0,pr*1.03,0,6.283);x.fill();x.restore();
+const E=(r,a)=>[cx+Math.cos(a)*r,fy+Math.sin(a)*r*.3],ring=(r,gap,ch,al,ro)=>{const n=Math.max(8,r*6.283/gap|0);for(let i=0;i<n;i++){const[X,Y]=E(r,i/n*6.283+ro);x.globalAlpha=al*pulse*.5;x.fillText(ch,X,Y)}};
+x.font=`${fs*.65}px monospace`;x.fillStyle='#d9b45a';
+ring(pr,fs*.4,'0',.95,0);ring(pr*.96,fs*.4,'=',.7,0);ring(pr*.55,fs*.5,'-',.6,t*.1);ring(pr*.3,fs*.5,'.',.6,-t*.1);
+for(let i=0;i<60;i++){const a=i/60*6.283,big=i%5==0;for(let k=0;k<(big?3:1);k++){const[X,Y]=E(pr*(.9-k*.035),a);x.globalAlpha=(big?.7:.4)*pulse*.6;x.fillText(big?'#':'|',X,Y)}}
+x.font=`${fs*1.15}px serif`;x.fillStyle='#d9b45a';const RM=['I','II','III','IIII','V','VI','VII','VIII','IX','X','XI','XII'];for(let h=1;h<=12;h++){const[X,Y]=E(pr*.78,h/12*6.283-1.5708);x.globalAlpha=.5;x.fillText(RM[h-1],X,Y);const[X2,Y2]=E(pr*.6,(h-.5)/12*6.283-1.5708);x.globalAlpha=.4;x.fillText('✦',X2,Y2)}
+const d=new Date(),sc=d.getSeconds()+d.getMilliseconds()/1000,mn=d.getMinutes()+sc/60,hr=d.getHours()%12+mn/60;
+const hand=(a,L,col,w)=>{x.fillStyle=col;for(let r=pr*.08;r<pr*L;r+=fs*.35){const[X,Y]=E(r,a-1.5708);x.globalAlpha=1;x.fillRect(X-w/2,Y-w/2,w,w)}};
+
+x.font=`bold ${fs}px monospace`}
+if(t<2.2){const p=t/2.2,y=-20+(fy+20)*p*p,sw=yy=>Math.sin(yy*.02)*10*(1-p);for(let k=1;k<16;k++)put(cx+sw(y-k*ch*1.1),y-k*ch*1.1,k%3?'|':'.','#ffe27a',(1-k/16)*.8);
+for(let k=0;k<10;k++){const yy=y-rnd()*140;put(cx+sw(yy)+(rnd()-.5)*40,yy,'*.+'[k%3],'#fff1b0',rnd()*.8)}
+x.shadowBlur=26;x.shadowColor='#ffd84a';put(cx+sw(y),y,'✦','#fff6c0',1);x.shadowBlur=0}
+const ts=t-2.2;if(ts>0&&ts<1.4){for(const b of burst)put(cx+Math.cos(b.a)*b.s*ts*1.6,fy+b.vy*ts+500*ts*ts,b.c,'#ffe27a',1-ts/1.4);
+if(ts<1){const rad=ts*R*2.2;for(let i=0;i<48;i++){const a=i/48*6.283;put(cx+Math.cos(a)*rad,fy+Math.sin(a)*rad*.28,'*','#ffe27a',1-ts)}}}
+const rot=t*.6,g=cl((t-3.4)/4.2);
+const pl=cl((t-2.4)/.8)*(1-cl((t-8.2)/1.6));if(pl>0){for(let k=0;k<60;k++){const s=k/60,yy=fy-s*TH*1.15,wob=Math.sin(t*3+k*.5)*R*.12;put(cx+wob*s,yy,'|:.'[k%3],'#ffe9a0',(1-s*.7)*.55*pl)}}
+if(g>0&&g<1){const ty=fy-(.1+g*.9)*TH;for(let k=0;k<8;k++){const a=rnd()*6.283,r=rnd()*R*(1-g)*1.1;put(cx+Math.cos(a)*r,ty+Math.sin(a)*r*.3,'*+.'[k%3],'#fff6c0',.9)}}
+if(g>0){x.save();x.translate(cx,fy-TH*.45);x.scale(1,TH*.65/(R*1.5));const hg=x.createRadialGradient(0,0,0,0,0,R*1.5);hg.addColorStop(0,`rgba(255,215,110,${.16*g})`);hg.addColorStop(.6,`rgba(90,200,120,${.07*g})`);hg.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=1;x.fillStyle=hg;x.beginPath();x.arc(0,0,R*1.5,0,6.283);x.fill();x.restore();
+for(let i=0;i<46;i++){const s=((t*.12+i/46)%1),a=i*2.4+t*.9,rr=R*(.5+.7*s)*(1-s*.4),Z=Math.sin(a)*rr;put(cx+Math.cos(a)*rr,fy-s*TH*1.05+Z*.22,'.+*'[i%3],'#ffe9a0',Math.sin(s*3.14)*.9*g)}}
+if(t>3.4){const cw2=fs*.4,ch2=fs*.62,cols=(W/cw2|0)+2,rows=(H/ch2|0)+2;
+if(!DZ||DZ.length!=cols*rows){DZ=new Float32Array(cols*rows);DI=new Int32Array(cols*rows)}DZ.fill(-1);const used=[];
+for(let pi=0;pi<tree.length;pi++){const p=tree[pi];if(p.h>g)continue;const f=ease((g-p.h)*6),rr=p.r*R*f,a=p.a+rot,Z=Math.sin(a)*rr,zn=(Z/R+1)/2,X=Math.round((cx+Math.cos(a)*rr)/cw2),Y=Math.round((fy-(.1+p.h*.9)*TH+Z*.22)/ch2);
+if(X<0||X>=cols||Y<0||Y>=rows)continue;const k=Y*cols+X;if(DZ[k]<0)used.push(k);if(DZ[k]<zn){DZ[k]=zn;DI[k]=pi}}
+x.font=`bold ${fs*.7}px monospace`;
+for(const k of used){const p=tree[DI[k]],z=DZ[k],tw=p.sp?Math.sin(t*3+p.ph):0;x.globalAlpha=.55+.45*z;const sw=Math.abs(p.h-(1-((t*.16)%1.5)))<.05&&g>=1?22:0;x.fillStyle=tw>.8?'#fff6c0':`hsl(${p.hu},${p.s}%,${p.l*(.5+z)+sw}%)`;x.fillText(p.c,(k%cols)*cw2,((k/cols)|0)*ch2)}
+x.font=`bold ${fs}px monospace`;
+for(const o of orn){const s=cl((t-8.4-o.d)/2.2);if(s<=0)continue;const e=ease(s),[X,Y,zn]=opos(o,e,rot);
+if(s<1){for(let k=1;k<5;k++){const q=opos(o,ease(s-.05*k),rot);put(q[0],q[1],'·',o.col,.6-.12*k)}}
+const al=(.35+.65*zn)*(o.k==1?.55+.45*Math.sin(t*4+o.tw):1);x.globalAlpha=al;
+const q=R/170;
+if(o.k==2){const s=7*q;x.fillStyle=o.col;x.fillRect(X-s,Y-s,2*s,2*s);x.fillStyle='#ffd84a';x.fillRect(X-s*.18,Y-s,s*.36,2*s);x.fillRect(X-s,Y-s*.18,2*s,s*.36)}
+else{const rr=(o.k?3:8)*q;x.shadowBlur=o.k?10:6;x.shadowColor=o.col;x.fillStyle=o.col;x.beginPath();x.arc(X,Y,rr,0,6.283);x.fill();x.shadowBlur=0;if(!o.k){x.fillStyle='#fff';x.globalAlpha=al*.55;x.fillRect(X-rr*.5,Y-rr*.55,rr*.4,rr*.4);x.fillStyle='#ffd84a';x.globalAlpha=al;x.fillRect(X-rr*.2,Y-rr-2*q,rr*.4,2*q)}}}}
+if(t>7.6){const sp=ease((t-7.6)/1.2),top=fy-TH-6,ys=top-(1-sp)*H*.5,sc=(.4+.6*sp);
+x.save();x.translate(cx,ys);x.scale(.7+.3*Math.cos(t*2),1);x.shadowBlur=26;x.shadowColor='#ffd84a';x.globalAlpha=1;x.fillStyle='#ffe66b';x.font=`${fs*2.8*sc}px monospace`;const B=['...X...','...X...','XXXXXXX','.XXXXX.','..XXX..','.XX.XX.','.X...X.'],ps=fs*.85*sc;for(let r=0;r<7;r++)for(let c=0;c<7;c++)if(B[r][c]=='X'){x.fillStyle=r<4?'#ffd24a':'#e8a824';x.fillRect((c-3.5)*ps,(r-3.5)*ps,ps+.5,ps+.5)}x.restore();
+x.font=`bold ${fs}px monospace`;const bt=t-8.8;if(bt>0&&bt<1.4){for(let i=0;i<36;i++){const a=i/36*6.283,r=bt*R*1.1;put(cx+Math.cos(a)*r,ys+Math.sin(a)*r*.8,'*+.'[i%3],'#fff1b0',1-bt/1.4)}}if(sp>=1)for(let i=0;i<8;i++){const a=i/8*6.283+t*.5,rr=fs*(2.2+.5*Math.sin(t*3+i));put(cx+Math.cos(a)*rr,ys+Math.sin(a)*rr,'+x'[i%2],'#fff1a8',.7)}}
+x.globalAlpha=1;
+if(t>12.5&&!giftsOn){giftsOn=true;G.classList.add('on')}}
+const G=document.getElementById('gifts'),V=document.getElementById('viewer'),IM=document.getElementById('im'),PH=document.getElementById('ph');
+let cur=-1;
+function placeGifts(){const u=R*.42,sz=[.9,1.15,.78,1.0,.95],hh=[1.05,1.0,.7,.9,1.1],ox=[-1,-.56,-.2,.38,.84],dy=[-4,20,42,24,2],rt=[-5,3,-8,4,7];
+[...G.children].forEach((b,i)=>{const w=u*sz[i],h=u*hh[i];b.style.width=w+'px';b.style.height=h+'px';b.style.setProperty('--w',w+'px');b.style.left=cx+ox[i]*R-w*.75+'px';b.style.top=fy+dy[i]*R/170-h+'px';b.style.zIndex=10+dy[i];b.style.transformOrigin='50% 100%';b.style.transform=`rotate(${rt[i]}deg)`})}
+CAP.forEach((c,i)=>{const b=document.createElement('button');b.className='gift';b.setAttribute('aria-label','Open '+c);b.style.cssText=`--c:${COL[i]};--d:${i*.3}s`;
+b.innerHTML='<pre class="lid">  \\|/  \n[=====]</pre><pre>|  |  |\n|--+--|\n|__|__|</pre>';b.onclick=()=>openG(i);b.innerHTML='<i class="bx"><i class="f"></i><i class="r"></i><i class="t"></i></i><i class="lx"><i class="f"></i><i class="r"></i><i class="t"></i><i class="bow"></i></i>';G.appendChild(b)});placeGifts();addEventListener('resize',placeGifts);
+function fill(){const p=PHOTOS[cur];IM.style.display=p?'block':'none';PH.style.display=p?'none':'flex';if(p){IM.dataset.n=0;IM.src=ph(p,0)}
+document.getElementById('cap').textContent=CAP[cur];document.getElementById('desc').textContent=DESC[cur]}
+function openG(i){if(cur>=0)return;cur=i;const b=G.children[i];b.classList.add('open');const r=b.getBoundingClientRect();
+for(let k=0;k<14;k++){const s=document.createElement('span');s.className='sp';s.textContent='✦*+·'[k%4];s.style.left=r.left+r.width/2+'px';s.style.top=r.top+'px';
+s.style.setProperty('--x',(rnd()-.5)*160+'px');s.style.setProperty('--y',-(rnd()*140+20)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),900)}
+setTimeout(()=>{V.style.setProperty('--c',COL[i]);fill();V.classList.add('show')},650)}
+function closeG(){if(cur<0||!V.classList.contains('show'))return;V.classList.remove('show');const b=G.children[cur];setTimeout(()=>{b.classList.remove('open');cur=-1},450)}
+document.getElementById('back').onclick=closeG;addEventListener('keydown',e=>{if(e.key==='Escape')closeG()});
+const EXT=['jpg','png','jpeg','webp'],ph=(p,n)=>p.replace(/\.\w+$/,'.'+EXT[n]);
+IM.onerror=()=>{const n=+IM.dataset.n+1;if(n<EXT.length){IM.dataset.n=n;IM.src=ph(PHOTOS[cur],n)}else{IM.style.display='none';PH.style.display='flex'}};
+document.getElementById('re').onclick=()=>{t0=performance.now();giftsOn=false;G.classList.remove('on');closeG()};
+requestAnimationFrame(frame);
+</script></body></html>
