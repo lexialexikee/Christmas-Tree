@@ -49,10 +49,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 .ph{width:min(70vw,320px);height:min(40vh,260px);display:flex;align-items:center;justify-content:center;opacity:.7}
 .b{background:none;border:1px solid var(--c);color:var(--fg);font:inherit;padding:8px 14px;margin:6px 4px 0;cursor:pointer;border-radius:4px}
 #re{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:10px;opacity:.6;margin:0}
+#mu{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:10px;opacity:.6;margin:0;z-index:20}
+#start{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(5,6,13,.93);transition:opacity .9s}
+#start.hide{opacity:0;pointer-events:none}
+#start p{font-size:clamp(18px,5vw,28px);margin:0 0 16px}
+#start small{display:block;margin-top:12px;opacity:.6}
+#hint{position:fixed;top:max(14px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);opacity:.55;font-size:12px;z-index:20;transition:opacity .6s;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <button class="b" id="re">↻ replay</button>
 <div id="gifts"></div>
+<button class="b" id="mu" aria-label="Sound on/off">🔊</button>
+<span id="hint">tap for sound ♪</span>
+
 <div id="viewer"><div class="card"><div class="frame"><img id="im" alt=""><div class="ph" id="ph">no photo yet ♡</div></div>
 <p id="cap" style="margin:10px 0 2px;font-size:1.1em"></p><p id="desc" style="margin:0 auto;max-width:min(80vw,420px);opacity:.8;font-size:.9em;line-height:1.4"></p><button class="b" id="back">← back</button></div></div>
 
@@ -79,8 +88,8 @@ const burst=[...Array(60)].map(()=>({a:rnd()*6.283,s:rnd()*R*1.2+20,vy:-(rnd()*3
 function put(X,Y,c,col,al){x.globalAlpha=al;x.fillStyle=col;x.fillText(c,Math.round(X/cw)*cw,Math.round(Y/ch)*ch)}
 function opos(o,e,rot){const h=o.h+(1-e)*(1.3-o.h),r=(o.r+(1-e)*(.9+o.r*.8))*R,a=o.a+rot+(1-e)*14;
 const Z=Math.sin(a)*r;return[cx+Math.cos(a)*r,fy-(.1+h*.9)*TH+Z*.22,(Z/R+1)/2]}
-let giftsOn=false,DZ,DI,lastDraw=0;
-function frame(now){requestAnimationFrame(frame);if(cur>=0){if(V.classList.contains('show')||now-lastDraw<50)return}lastDraw=now;const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last=now;
+let giftsOn=false,DZ,DI,lastDraw=0,started=true;
+function frame(now){requestAnimationFrame(frame);if(cur>=0){if(V.classList.contains('show')||now-lastDraw<50)return}lastDraw=now;const t=started?(now-t0)/1000:0,dt=Math.min(.05,(now-last)/1000||0);last=now;
 x.globalAlpha=1;x.fillStyle='#05060d';x.fillRect(0,0,W,H);x.font=`bold ${fs}px monospace`;x.textAlign='center';x.textBaseline='middle';
 for(const s of stars){s.y+=s.v*dt;if(s.y>H){s.y=-5;s.x=rnd()*W}put(s.x,s.y,s.c,'#cfe3ff',.25+.75*Math.abs(Math.sin(t*s.tw+s.ph)))}
 const kq=Math.floor(t/4.5),ph2=(t%4.5)/1.1;if(t>3&&ph2<1){const sx=W*(.15+.7*((kq*.618)%1)),sy=H*.08+(kq%3)*H*.05;for(let k=0;k<14;k++){const u2=ph2*1.3-k*.025;put(sx-u2*W*.35,sy+u2*H*.25,k?'.':'*','#fff',(1-k/14)*(1-ph2)*.9)}}
@@ -142,6 +151,30 @@ document.getElementById('back').onclick=closeG;addEventListener('keydown',e=>{if
 const EXT=['jpg','png','jpeg','webp'],ph=(p,n)=>p.replace(/\.\w+$/,'.'+EXT[n]);
 IM.onerror=()=>{const n=+IM.dataset.n+1;if(n<EXT.length){IM.dataset.n=n;IM.src=ph(PHOTOS[cur],n)}else{IM.style.display='none';PH.style.display='flex'}};
 const RES=[],KEEP=[];PHOTOS.forEach((p,i)=>{const im=new Image();let n=0;im.onload=()=>{RES[i]=im.src;im.decode&&im.decode().catch(()=>{})};im.onerror=()=>{if(++n<EXT.length)im.src=ph(p,n)};KEEP[i]=im;im.src=ph(p,0)});
-document.getElementById('re').onclick=()=>{t0=performance.now();giftsOn=false;G.classList.remove('on');closeG()};
+let AC,master,bus,run,NB,muted=false;
+function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();master=AC.createGain();master.gain.value=.7;master.connect(AC.destination);
+NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const nd=NB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+bus=AC.createGain();bus.connect(master);const cv2=AC.createConvolver(),L=AC.sampleRate*1.8|0,ir=AC.createBuffer(2,L,AC.sampleRate);for(let c=0;c<2;c++){const rd=ir.getChannelData(c);for(let i=0;i<L;i++)rd[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.5)}cv2.buffer=ir;const wg=AC.createGain();wg.gain.value=.35;bus.connect(cv2);cv2.connect(wg);wg.connect(master)}
+const bell=(f,t,v,dest)=>{if(t<AC.currentTime)return;[[1,1,1.7],[2.76,.35,.6],[5.4,.12,.3]].forEach(([m,a,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05)})};
+const whoosh=(t,dur,f0,f1,v,dest,Q)=>{if(t<AC.currentTime)return;const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=Q||1.2;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.45);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.05)};
+const P=[1046.5,1174.7,1318.5,1568,1760,2093,2349,2637],AR=[523.3,587.3,659.3,784,880,1046.5,1174.7,1318.5,1568,1760,2093,2349,2637,3136];
+function playIntro(off){if(!AC)return;off=off||0;if(run){run.alive=false;run.out.gain.setTargetAtTime(0,AC.currentTime,.1)}
+const s=AC.currentTime+.1-off,o=AC.createGain();o.connect(bus);run={out:o,alive:true,nx:s+7.6};
+whoosh(s,2.2,3500,700,.07,o);[.15,.6,.98,1.3,1.55,1.75,1.92,2.05].forEach((d,i)=>bell(2637*Math.pow(.89,i),s+d,.05,o));
+whoosh(s+2.2,.9,2500,300,.18,o,.7);if(s+2.2>AC.currentTime){const th=AC.createOscillator(),tg=AC.createGain();th.frequency.setValueAtTime(150,s+2.2);th.frequency.exponentialRampToValueAtTime(40,s+2.7);tg.gain.setValueAtTime(.35,s+2.2);tg.gain.exponentialRampToValueAtTime(.001,s+2.8);th.connect(tg);tg.connect(o);th.start(s+2.2);th.stop(s+2.9)}
+[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>bell(f,s+2.2+i*.05,.08,o));
+whoosh(s+3.4,4.4,300,4000,.06,o,.9);AR.forEach((f,i)=>bell(f,s+3.4+i*.3,.045,o));
+whoosh(s+7.4,.8,3000,600,.08,o);[1568,2093,2637].forEach(f=>bell(f,s+8.8,.09,o));for(let i=0;i<14;i++)bell(P[Math.random()*8|0]*(Math.random()<.4?2:1),s+8.8+i*.08,.03,o);
+for(let i=0;i<22;i++){const d=8.4+Math.random()*3.8;whoosh(s+d,.35,2800,900,.035,o,2);bell(P[Math.random()*8|0]*(Math.random()<.4?1.5:1),s+d+.45,.04,o)}
+bell(1318.5,s+12.5,.06,o);bell(1760,s+12.65,.05,o);}
+const E5=659.3,F5=698.5,G5=784,D5=587.3,C5=523.3,C6=1046.5,D6=1174.7,E6=1318.5;
+const L1=[[E5,0],[E5,1],[E5,2],[E5,4],[E5,5],[E5,6],[E5,8],[G5,9],[C6,10],[D6,11.5],[E6,12]],L2=[[F5,0],[F5,1],[F5,2],[F5,3.5],[F5,4],[E5,5],[E5,6],[E5,7],[E5,7.5],[E5,8],[D5,9],[D5,10],[E5,11],[D5,12],[G5,14]],L4=[[F5,0],[F5,1],[F5,2],[F5,3.5],[F5,4],[E5,5],[E5,6],[E5,7],[E5,7.5],[G5,8],[G5,9],[F5,10],[D5,11],[C5,12]];
+const sh=(a,o)=>a.map(([f,b])=>[f,b+o]),JM=[...sh(L1,0),...sh(L2,16),...sh(L1,32),...sh(L4,48)];
+setInterval(()=>{const r=run;if(!AC||!r||!r.alive)return;const now=AC.currentTime;while(r.nx<now+1){const t=r.nx;JM.forEach(([f,b])=>bell(f,t+b*.36,.05,r.out));for(let b=0;b<64;b+=2)bell(3800+Math.random()*500,t+b*.36,.01,r.out);r.nx=t+64*.36+.8}},200);
+function restart(){t0=performance.now();giftsOn=false;G.classList.remove('on');closeG();if(AC)AC.resume().then(()=>playIntro(0))}
+document.getElementById('re').onclick=restart;
+document.getElementById('mu').onclick=e=>{muted=!muted;if(master)master.gain.value=muted?0:.7;e.target.textContent=muted?'🔇':'🔊'};
+initAudio();const hint=document.getElementById('hint'),unlock=()=>{if(!AC||run)return;AC.resume().then(()=>{if(AC.state==='running'&&!run){playIntro((performance.now()-t0)/1000);hint.style.opacity=0}})};
+['pointerdown','touchend','keydown','click'].forEach(e=>addEventListener(e,unlock));unlock();
 requestAnimationFrame(frame);
 </script></body></html>
