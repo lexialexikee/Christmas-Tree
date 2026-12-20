@@ -59,7 +59,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <canvas id="c"></canvas>
 <button class="b" id="re">↻ replay</button>
 <div id="gifts"></div>
-<button class="b" id="mu" aria-label="Sound on/off">🔊</button>
 <span id="hint">tap for sound ♪</span>
 
 <div id="viewer"><div class="card"><div class="frame"><img id="im" alt=""><div class="ph" id="ph">no photo yet ♡</div></div>
@@ -173,7 +172,7 @@ const sh=(a,o)=>a.map(([f,b])=>[f,b+o]),JM=[...sh(L1,0),...sh(L2,16),...sh(L1,32
 setInterval(()=>{const r=run;if(!AC||!r||!r.alive)return;const now=AC.currentTime;while(r.nx<now+1){const t=r.nx;JM.forEach(([f,b])=>bell(f,t+b*.36,.05,r.out));for(let b=0;b<64;b+=2)bell(3800+Math.random()*500,t+b*.36,.01,r.out);r.nx=t+64*.36+.8}},200);
 function restart(){t0=performance.now();giftsOn=false;G.classList.remove('on');closeG();if(AC)AC.resume().then(()=>playIntro(0))}
 document.getElementById('re').onclick=restart;
-document.getElementById('mu').onclick=e=>{muted=!muted;if(master)master.gain.value=muted?0:.7;e.target.textContent=muted?'🔇':'🔊'};
+
 initAudio();const hint=document.getElementById('hint'),unlock=()=>{if(!AC||run)return;AC.resume().then(()=>{if(AC.state==='running'&&!run){playIntro((performance.now()-t0)/1000);hint.style.opacity=0}})};
 ['pointerdown','touchend','keydown','click'].forEach(e=>addEventListener(e,unlock));unlock();
 requestAnimationFrame(frame);
